@@ -10,6 +10,7 @@
   let archive = false, dialogsOffset = 0, dialogLoad = 0;
   let initialProject = new URLSearchParams(location.search).get("project");
   const descriptions = {
+    "tg-central": "TG-Central · диалоги и поиск по памяти проекта",
     "tg-assistant": "Личный ИИ · идеи, планы и общие дела",
     "by-taxi": "Такси, аренда и сводки",
     "budni": "Вакансии, работа и публикации",
