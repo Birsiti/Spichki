@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 
 router = APIRouter()
 BASE = "http://127.0.0.1:8766/matches/v1/"
-PROJECT = r"(?:by-taxi|budni|zveroferma|tg-studio|tg-assistant)"
+PROJECT = r"(?:by-taxi|budni|zveroferma|tg-studio|tg-assistant|tg-central)"
 ID = r"[0-9a-f]{32}"
 READ = re.compile(r"(?:projects|projects/" + PROJECT + r"/(?:search|dialogs|tasks|dialogs/" + ID + r"/messages|tasks/" + ID + r"))\Z")
 WRITE = re.compile(r"(?:session|projects/" + PROJECT + r"/dialogs(?:/" + ID + r"/messages)?)\Z")
