@@ -1,0 +1,28 @@
+// Offline smoke test of overview states, using only synthetic data.
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+const elements = new Map();
+const get = id => { if (!elements.has(id)) elements.set(id, { innerHTML:'',textContent:'',addEventListener(){} }); return elements.get(id); };
+const context = { window:{},Pult:{$:get,esc:v=>String(v),fmtWhen:v=>v},Date,Number };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../admin/static/taxi_dashboard.js'),'utf8'),context);
+const dashboard=context.window.TaxiOverview;
+const at=Date.parse('2026-12-04T08:00:00Z');
+assert.equal(dashboard.digestStatus({timer:{active:false}},at).tone,'bad');
+assert.equal(dashboard.digestStatus({timer:{active:true}},Date.parse('2026-12-04T01:00:00Z')).label,'ночная пауза');
+assert.equal(dashboard.digestStatus({timer:{active:true},heartbeat:{beat_at:'2026-12-04T07:50:00Z'}},at).tone,'ok');
+assert.equal(dashboard.digestStatus({timer:{active:true},heartbeat:{beat_at:'2026-12-04T04:50:00Z'}},at).tone,'warn');
+dashboard.init({});
+assert.match(get('txOverviewAttention').innerHTML,/Данные неполные/);
+dashboard.setChats({stats:{messages_today:12,posts_today:2},settings:{hourly_posts:true},timer:{active:true},queue:[{publish_at:'9999-12-31'}],channels:[{status:'error',active:true}]});
+dashboard.setArenda({fresh:{today:0},active:35,pipeline:{api_ok:true,bot_ok:null,collect_timer_active:false,structure_timer_active:true,next_structure:'2026-12-05T05:00:00Z',pending:3},sources:[]});
+assert.match(get('txOverviewMetrics').innerHTML,/35/);
+assert.match(get('txOverviewAttention').innerHTML,/Не читаются чаты/);
+assert.match(get('txOverviewAttention').innerHTML,/Ручные публикации/);
+assert.match(get('txOverviewServices').innerHTML,/Остановлен/);
+assert.match(get('txOverviewServices').innerHTML,/Не проверено/);
+dashboard.failed('chats');
+assert.match(get('txOverviewAttention').innerHTML,/Данные неполные/);
+assert.doesNotMatch(get('txOverviewAttention').innerHTML,/Ручные публикации/);
+console.log('Taxi Overview smoke OK');

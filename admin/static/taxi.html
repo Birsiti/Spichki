@@ -1,0 +1,230 @@
+<!-- изменено 2026-11-25 21:52 -->
+<!DOCTYPE html>
+<!-- изменено 2026-10-18 14:55 -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Такси · Пульт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var pref = 'auto'; try { pref = localStorage.getItem('app_mode_override') || 'auto'; } catch(e){}
+  var scheme = pref !== 'auto' ? pref : ((tg && tg.colorScheme) ? tg.colorScheme
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', scheme);
+})();
+</script>
+<link rel="stylesheet" href="/static/pult.css?v=20261103a">
+<link rel="stylesheet" href="/static/arenda.css?v=20261204ownerpriority">
+<link rel="stylesheet" href="/static/arenda_marketing.css?v=20261126fold">
+<link rel="stylesheet" href="/static/taxi_dashboard.css?v=20261203pult">
+<style>
+/* такси: текст поста как в канале, срезы, строки каналов */
+.post-text{ white-space:pre-line; font-size:16px; line-height:1.45; margin-top:8px; }
+.post-text.clamp{ max-height:7.3em; overflow:hidden; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
+.badge{ font-size:13px; font-weight:600; border-radius:20px; padding:2px 8px; background:var(--surface-2); color:var(--ink-soft); white-space:nowrap; }
+.badge.ok{ background:var(--ok-soft); color:var(--ok); }
+.badge.off{ background:var(--danger-soft); color:var(--danger); }
+.tension{ flex:none; font-family:'JetBrains Mono',monospace; font-weight:700; font-size:14px; border-radius:8px; padding:3px 7px;
+  background:var(--ok-soft); color:var(--ok); }
+.tension.mid{ background:var(--gold-soft); color:var(--gold); }
+.tension.hi{ background:var(--danger-soft); color:var(--danger); }
+.slice-items{ margin:8px 0 0; padding:0; list-style:none; font-size:15px; color:var(--ink-soft); }
+.slice-items li{ padding:4px 0; border-top:1px solid var(--line); }
+.slice-items b{ color:var(--ink); font-weight:600; }
+.ch-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+.ch-row:last-of-type{ border-bottom:none; }
+.ch-row.off .ch-name{ color:var(--ink-faint); text-decoration:line-through; }
+.ch-name{ flex:1; min-width:0; font-family:'JetBrains Mono',monospace; font-size:16px; overflow:hidden; text-overflow:ellipsis; }
+.ch-title{ display:block; font-family:'Inter',sans-serif; font-size:14px; color:var(--ink-soft); text-decoration:none; }
+.ch-row .qbtn{ flex:none; padding:0 14px; }
+</style>
+</head>
+<body class="taxi-dashboard">
+
+<div class="topbar">
+  <div class="topbar-head">
+    <a class="back-link" href="/" aria-label="Назад в хаб">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Хаб
+    </a>
+    <h1>BY Taxi <span class="tx-head-label">Пульт</span></h1>
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Настройки темы" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
+      <div class="theme-popover" id="themePopover" hidden>
+        <p class="popover-label">Оформление</p>
+        <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Тема оформления">
+          <button class="segmented-btn" data-value="auto" type="button">Авто</button>
+          <button class="segmented-btn" data-value="dark" type="button">Тёмная</button>
+          <button class="segmented-btn" data-value="light" type="button">Светлая</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gate" class="gate hidden"></div>
+
+<main id="app" class="content hidden">
+  <div class="seg tabs" id="pultTabs" role="tablist" aria-label="Раздел пульта">
+    <button type="button" role="tab" id="pultTabOverview" data-tab="overview" aria-controls="paneOverview" class="is-on" aria-selected="true"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Обзор</button>
+    <button type="button" role="tab" id="pultTabChats" data-tab="chats" aria-controls="paneChats" aria-selected="false">Чаты и канал</button>
+    <button type="button" role="tab" id="pultTabArenda" data-tab="arenda" aria-controls="paneArenda" aria-selected="false">Аренда</button>
+    <button type="button" role="tab" id="pultTabAdmin" data-tab="admin" aria-controls="paneArendaAdmin" aria-selected="false">Управление</button>
+    <button type="button" role="tab" id="pultTabMarketing" data-tab="marketing" aria-controls="paneMarketing" aria-selected="false">Маркетинг</button>
+  </div>
+
+  <section id="paneOverview" role="tabpanel" aria-labelledby="pultTabOverview">
+    <div class="tx-overview-head"><div><span class="tx-eyebrow">РАБОЧИЙ ПУЛЬТ</span><h2>Сегодня в BY Taxi</h2><p id="txOverviewUpdated" role="status">Загрузка данных…</p></div><button id="txRefresh" class="tx-refresh" type="button" aria-label="Обновить данные"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5 10a7 7 0 0112-4l3 6M4 12l3 6a7 7 0 0012-4"/></svg></button></div>
+    <div class="tx-overview-metrics" id="txOverviewMetrics"></div>
+    <h2 class="section-title">Состояние сервисов</h2><div class="tx-overview-list" id="txOverviewServices"><p class="empty">Проверяем…</p></div>
+    <h2 class="section-title">Требует внимания</h2><div class="tx-overview-list" id="txOverviewAttention"><p class="empty">Проверяем…</p></div>
+    <h2 class="section-title">Рабочие разделы</h2><div class="tx-overview-shortcuts">
+      <button type="button" data-overview-tab="chats"><strong>Чаты и канал</strong><span>Публикации, срезы и источники</span></button>
+      <button type="button" data-overview-tab="arenda"><strong>Аренда</strong><span>Объявления, спрос и контакты</span></button>
+      <button type="button" data-overview-tab="admin"><strong>Управление</strong><span>Поиск карточек и реклама</span></button>
+      <button type="button" data-overview-tab="marketing"><strong>Маркетинг</strong><span>Кампании и привлечение</span></button>
+    </div>
+  </section>
+
+  <section id="paneArenda" class="hidden" role="tabpanel" aria-labelledby="pultTabArenda"></section>
+  <section id="paneArendaAdmin" class="hidden" role="tabpanel" aria-labelledby="pultTabAdmin"></section>
+
+  <section id="paneMarketing" class="hidden" role="tabpanel" aria-labelledby="pultTabMarketing"></section>
+
+  <section id="paneChats" class="hidden" role="tabpanel" aria-labelledby="pultTabChats">
+  <div class="ar-hero tx-hero">
+    <div class="ar-hero-top"><span class="ar-brand">ТАКСИ РБ · ЧАТЫ</span>
+      <span class="ar-live warn" id="txLive"><i></i><span id="txLiveText">загрузка</span></span></div>
+    <div class="ar-big"><span class="ar-num" id="stMsgs">–</span><span class="ar-big-lbl" id="stMsgsLbl">сообщений в чатах сегодня</span></div>
+    <p class="ar-sub" id="statusLine">Загрузка…</p>
+    <div class="ar-kinds">
+      <div class="ar-kind"><span class="ar-kind-ico" style="color:#F5B301;background:rgba(245,179,1,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/></svg></span>
+        <span style="min-width:0"><div class="ar-kind-n" id="stPosts">–</div><div class="ar-kind-l" id="stPostsLbl">в канале сегодня</div></span></div>
+      <div class="ar-kind" id="stTensionBox"><span class="ar-kind-ico" id="stTensionIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>
+        <span style="min-width:0"><div class="ar-kind-n" id="stTension">–</div><div class="ar-kind-l" id="stTensionLbl">напряжённость</div></span></div>
+      <div class="ar-kind"><span class="ar-kind-ico" style="color:#2AABEE;background:rgba(42,171,238,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3.2 3.2 0 010 5.6M18 14c2 .6 3 2.3 3 5"/></svg></span>
+        <span style="min-width:0"><div class="ar-kind-n" id="txSubs">–</div><div class="ar-kind-l" id="txSubsLbl">подписчиков</div></span></div>
+      <div class="ar-kind"><span class="ar-kind-ico" style="color:#C9A8FF;background:rgba(201,168,255,.16)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span style="min-width:0"><div class="ar-kind-n" id="txQueue">–</div><div class="ar-kind-l" id="txQueueLbl">в очереди</div></span></div>
+    </div>
+    <div class="tx-switches">
+      <button class="tx-switch" id="postsToggle" type="button" aria-label="Посты в канал: переключить" disabled>
+        <span class="status-title" id="postsLabel">Посты в канал</span><span class="status-switch" aria-hidden="true"><i></i></span>
+      </button>
+      <button class="tx-switch" id="dailyToggle" type="button" aria-label="Сводка дня: переключить" disabled>
+        <span class="status-title" id="dailyLabel">Сводка дня</span><span class="status-switch" aria-hidden="true"><i></i></span>
+      </button>
+    </div>
+    <div class="ar-btns"><button class="ar-open sec" id="txSrcBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 019 9M4 4a16 16 0 0116 16"/><circle cx="5" cy="19" r="1.4"/></svg><span id="txSrcLbl">Источники</span></button></div>
+  </div>
+
+  <h2 class="section-title" id="txQueueTitle">Очередь публикаций <span class="count" id="queueCount"></span></h2>
+  <p class="section-hint">Автоматические черновики и публикации, ожидающие вашего решения.</p>
+  <div id="queue"></div>
+
+  <div class="chart-card" id="audienceCard">
+    <div class="chart-head">
+      <span class="chart-title">Подписчики канала</span>
+      <span><span class="chart-now" id="audNow">–</span><span class="chart-delta" id="audDelta"></span></span>
+    </div>
+    <div class="chart-legend" id="audLegend" hidden><span class="lg-ch">канал</span><span class="lg-bot">приложение · <b id="audBotNow"></b></span></div>
+    <div id="audChart"><div class="chart-empty">Загрузка…</div></div>
+    <div class="seg" id="audSeg" role="radiogroup" aria-label="Период графика">
+      <button type="button" data-v="30">30 дней</button><button type="button" data-v="90">90 дней</button>
+      <button type="button" data-v="all">Всё время</button>
+    </div>
+  </div>
+
+  <h2 class="section-title">История публикаций сегодня <span class="count" id="doneCount"></span></h2>
+  <div id="done"></div>
+
+  <h2 class="section-title">Срезы сегодня <span class="count" id="slicesCount"></span></h2>
+  <p class="section-hint">Что происходило в чатах: разбор каждого часового прогона.</p>
+  <div id="slices"></div>
+
+  <details class="tx-details"><summary>Настройки и получатели</summary>
+  <h2 class="section-title">Куда отправляем сводку</h2>
+  <p class="section-hint">Вечерний итог дня. В канал публикует бот, в чаты пост пересылается из канала от твоего аккаунта, уже после публикации (в течение часа). Часовые и срочные посты в чаты не идут.</p>
+  <div class="card">
+    <div class="ch-row"><span class="ch-name">Канал «Такси РБ»<span class="ch-title">через бота, всегда</span></span></div>
+    <div id="targets"></div>
+    <div class="add-row">
+      <label class="sr-only" for="tgInput">Чат для сводки: id или username</label>
+      <input type="text" id="tgInput" placeholder="id чата или @username" autocomplete="off" autocapitalize="off">
+      <button class="qbtn primary" id="tgAdd" type="button">Добавить</button>
+    </div>
+  </div>
+
+
+  <h2 class="section-title">Настройки</h2>
+  <div class="card">
+    <div class="set-row">
+      <p class="set-label">Сводка дня</p>
+      <p class="set-hint">Итог дня уходит первым прогоном после этого часа (Минск).</p>
+      <div class="add-row" style="margin-top:0">
+        <label class="sr-only" for="dailyHour">Час сводки</label>
+        <select id="dailyHour"></select>
+      </div>
+    </div>
+    <div class="set-row">
+      <p class="set-label">Порог срочного</p>
+      <p class="set-hint">Срочное (ЧП, ДТП, перекрытия) — если напряжённость в чате от этого уровня.</p>
+      <div class="seg" id="alertSeg" role="radiogroup" aria-label="Порог срочного">
+        <button type="button" data-v="6">6</button><button type="button" data-v="7">7</button>
+        <button type="button" data-v="8">8</button><button type="button" data-v="9">9</button>
+        <button type="button" data-v="10">10</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <p class="set-label">Время на отмену</p>
+      <p class="set-hint">Сколько черновик ждёт перед публикацией в канал.</p>
+      <div class="seg" id="delaySeg" role="radiogroup" aria-label="Время на отмену">
+        <button type="button" data-v="0">сразу</button><button type="button" data-v="5">5 мин</button>
+        <button type="button" data-v="10">10 мин</button><button type="button" data-v="15">15 мин</button>
+        <button type="button" data-v="30">30 мин</button>
+      </div>
+    </div>
+  </div>
+  </details>
+
+  <div id="chSrcScreen" class="tx-src-screen">
+    <button class="ar-back" id="txSrcBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Назад</button>
+    <h2 class="section-title">Откуда читаем <span class="count" id="chSrcCount"></span></h2>
+    <p class="section-hint" id="chSrcHint">Чаты и каналы, которые дайджест читает каждый час. Красным — не читается: аккаунт забанили, чат закрыли или из него вышли.</p>
+    <div class="card">
+      <div id="channels"></div>
+      <div class="add-row">
+        <label class="sr-only" for="chInput">Username канала или ссылка</label>
+        <input type="text" id="chInput" placeholder="@username или t.me/…" autocomplete="off" autocapitalize="off">
+        <button class="qbtn primary" id="chAdd" type="button">Добавить</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="/static/core.js?v=20261203pult"></script>
+<script src="/static/taxi.js?v=20261203pult"></script>
+<script src="/static/arenda_owners.js?v=202610131240"></script>
+<script src="/static/arenda_reports.js?v=20261201groups"></script>
+<script src="/static/arenda_helper.js?v=20261204e"></script>
+<script src="/static/arenda_find.js?v=20261201groups"></script>
+<script src="/static/arenda_invites.js?v=20261008j"></script>
+<script src="/static/arenda_contacts.js?v=20261204pult"></script>
+<script src="/static/arenda_campaigns.js?v=20261201groups"></script>
+<script src="/static/arenda_manage.js?v=20261201groups"></script>
+<script src="/static/arenda_marketing.js?v=20261127channel"></script>
+<script src="/static/taxi_dashboard.js?v=20261203pult"></script>
+<script src="/static/arenda.js?v=20261204ownerpriority"></script>
+</body>
+</html>

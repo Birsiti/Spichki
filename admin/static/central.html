@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TG-Central · Спички</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="/static/pult.css">
+<link rel="stylesheet" href="/static/central.css?v=1">
+</head>
+<body class="central">
+<header class="topbar"><div class="topbar-head">
+  <button id="central-back" class="central-secondary" type="button" aria-label="Назад">←</button>
+  <h1 id="page-title">TG-Central</h1>
+</div></header>
+<main class="content" id="app">
+  <p id="notice" role="status" aria-live="polite"></p>
+  <button id="retry" class="central-secondary" type="button" hidden>Повторить подключение</button>
+  <section id="projects" hidden>
+    <p class="central-note">Выберите проект. Диалоги и память каждого проекта хранятся отдельно.</p>
+    <div id="project-list" class="central-list"></div>
+  </section>
+  <section id="project" hidden>
+    <div class="central-tabs" aria-label="Раздел проекта">
+      <button id="dialogs-tab" class="central-tab" aria-pressed="true" type="button">Диалоги</button>
+      <button id="memory-tab" class="central-tab" aria-pressed="false" type="button">Память</button>
+    </div>
+    <div id="dialogs-panel">
+      <form id="new-dialog" class="central-form">
+        <label for="dialog-title">Новый диалог</label>
+        <div class="central-row"><input id="dialog-title" maxlength="120" placeholder="Название диалога" required><button class="central-primary">Создать</button></div>
+      </form>
+      <div class="central-row" style="align-items:center;justify-content:space-between;margin:16px 0 8px"><h2 id="history-title" style="margin:0">Новые диалоги</h2><button id="history-toggle" class="central-secondary" type="button" aria-pressed="false">Архив</button></div>
+      <div id="dialog-list" class="central-list"></div>
+      <button id="more-dialogs" class="central-secondary" type="button" hidden>Ещё диалоги</button>
+    </div>
+    <div id="memory-panel" hidden>
+      <form id="search-form" class="central-form">
+        <label for="search">Поиск по памяти проекта</label>
+        <div class="central-row"><input id="search" maxlength="200" placeholder="Что найти?" required><button class="central-primary">Найти</button></div>
+      </form>
+      <div id="results" class="central-list"></div>
+    </div>
+  </section>
+  <section id="chat" hidden>
+    <p class="central-note" id="chat-project"></p>
+    <button id="more-messages" class="central-secondary" type="button" hidden>Более ранние сообщения</button>
+    <div id="messages" class="central-list" aria-live="polite"></div>
+    <form id="send-form" class="central-form">
+      <label for="message">Сообщение Codex</label>
+      <textarea id="message" rows="3" maxlength="4000" placeholder="Напишите вопрос или идею…" required></textarea>
+      <button id="send" class="central-primary">Отправить</button>
+      <p class="central-note">Codex читает контекст проекта. Этот диалог не управляет боевыми сервисами.</p>
+    </form>
+  </section>
+</main>
+<script src="/static/core.js"></script>
+<script src="/static/central.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!-- изменено 2026-10-06 23:00 -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Дроны · Пульт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var pref = 'auto'; try { pref = localStorage.getItem('app_mode_override') || 'auto'; } catch(e){}
+  var scheme = pref !== 'auto' ? pref : ((tg && tg.colorScheme) ? tg.colorScheme
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', scheme);
+})();
+</script>
+<link rel="stylesheet" href="/static/pult.css?v=20260930g">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-head">
+    <a class="back-link" href="/" aria-label="Назад в хаб">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Хаб
+    </a>
+    <h1>Дроны · Пульт</h1>
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Настройки темы" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
+      <div class="theme-popover" id="themePopover" hidden>
+        <p class="popover-label">Оформление</p>
+        <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Тема оформления">
+          <button class="segmented-btn" data-value="auto" type="button">Авто</button>
+          <button class="segmented-btn" data-value="dark" type="button">Тёмная</button>
+          <button class="segmented-btn" data-value="light" type="button">Светлая</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gate" class="gate hidden"></div>
+
+<main id="app" class="content hidden">
+  <div class="status-row">
+    <button class="status-card" id="activeToggle" type="button" aria-label="Публикация в группу: переключить">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-title" id="activeLabel">Публикация</span>
+      <span class="status-switch" aria-hidden="true"><i></i></span>
+    </button>
+    <button class="status-card is-action" id="collectBtn" type="button">
+      <span id="collectIco"></span>
+      <span class="status-title">Собрать сейчас</span>
+    </button>
+  </div>
+  <div class="status-line" id="statusLine">Загрузка…</div>
+
+  <div class="stat-grid">
+    <div class="stat-tile"><div class="stat-value" id="stTotal">–</div><div class="stat-label">всего опубликовано</div></div>
+    <div class="stat-tile"><div class="stat-value" id="stReserve">–</div><div class="stat-label">в резерве</div></div>
+    <div class="stat-tile"><div class="stat-value" id="stArchive">–</div><div class="stat-label">в архиве</div></div>
+  </div>
+
+  <div class="chart-card" id="audienceCard">
+    <div class="chart-head">
+      <span class="chart-title">Участники группы</span>
+      <span><span class="chart-now" id="audNow">–</span><span class="chart-delta" id="audDelta"></span></span>
+    </div>
+    <div id="audChart"><div class="chart-empty">Загрузка…</div></div>
+    <div class="seg" id="audSeg" role="radiogroup" aria-label="Период графика">
+      <button type="button" data-v="30">30 дней</button><button type="button" data-v="90">90 дней</button>
+      <button type="button" data-v="all">Всё время</button>
+    </div>
+  </div>
+
+  <h2 class="section-title">Сегодня в «Технике» <span class="count" id="queueCount"></span></h2>
+  <div id="queue"></div>
+
+  <div id="holdBlock" class="hidden">
+    <h2 class="section-title">Ждут разрешения <span class="count" id="holdCount"></span></h2>
+    <p class="section-hint">Про российскую технику и компании: оценка снижена на 3, в группу — только если разрешишь.</p>
+    <div id="hold"></div>
+  </div>
+
+  <h2 class="section-title">Резерв <span class="count" id="reserveCount"></span></h2>
+  <p class="section-hint">Подошедшие посты по оценке модели. Лучшие сами встают в свободные слоты.</p>
+  <div id="reserve"></div>
+
+  <h2 class="section-title">Архив <span class="count" id="archiveCount"></span></h2>
+  <p class="section-hint">Подходящие посты из старой ленты канала. Встают в слоты, когда свежих не хватает.</p>
+  <div id="archive"></div>
+
+  <h2 class="section-title">Опубликовано</h2>
+  <div id="published"></div>
+
+  <h2 class="section-title">Отсеяно за 3 дня <span class="count" id="rejectedCount"></span></h2>
+  <div id="rejected"></div>
+
+  <h2 class="section-title">Настройки</h2>
+  <div class="card" id="settings">
+    <div class="set-row">
+      <p class="set-label">Время публикаций</p>
+      <p class="set-hint" id="timesHint">Сколько времён — столько постов в день.</p>
+      <div class="chips" id="timesChips"></div>
+      <div class="add-row">
+        <label class="sr-only" for="timeInput">Новое время</label>
+        <input type="time" id="timeInput" value="12:00">
+        <button class="qbtn primary" id="timeAdd" type="button">Добавить</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <p class="set-label">Сбор новостей</p>
+      <p class="set-hint">Раз в сутки, после выбранного часа (Минск).</p>
+      <div class="add-row" style="margin-top:0">
+        <label class="sr-only" for="collectHour">Час сбора</label>
+        <select id="collectHour"></select>
+      </div>
+    </div>
+    <div class="set-row">
+      <p class="set-label">Отбор</p>
+      <div class="seg" id="filterSeg" role="radiogroup" aria-label="Отбор постов">
+        <button type="button" data-v="ai">Модель отбирает</button>
+        <button type="button" data-v="all">Всё, кроме рекламы</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <p class="set-label">Сколько ждать в резерве</p>
+      <div class="seg" id="reserveSeg" role="radiogroup" aria-label="Срок резерва">
+        <button type="button" data-v="1">1 день</button>
+        <button type="button" data-v="3">3 дня</button>
+        <button type="button" data-v="7">7 дней</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <p class="set-label">Хэштеги</p>
+      <p class="set-hint">Модель ставит посту 1–3 штуки только из этого списка.</p>
+      <div class="chips" id="tagChips"></div>
+      <div class="add-row">
+        <label class="sr-only" for="tagInput">Новый хэштег</label>
+        <input type="text" id="tagInput" placeholder="#квадрокоптер" autocomplete="off" autocapitalize="off">
+        <button class="qbtn primary" id="tagAdd" type="button">Добавить</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/core.js?v=20261006t"></script>
+<script src="/static/drones.js?v=20260928a"></script>
+</body>
+</html>

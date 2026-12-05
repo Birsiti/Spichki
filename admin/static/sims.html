@@ -1,0 +1,103 @@
+<!-- изменено 2026-11-16 21:31 -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SIM · Пульт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var pref = 'auto'; try { pref = localStorage.getItem('app_mode_override') || 'auto'; } catch(e){}
+  var scheme = pref !== 'auto' ? pref : ((tg && tg.colorScheme) ? tg.colorScheme
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', scheme);
+})();
+</script>
+<link rel="stylesheet" href="/static/pult.css?v=20260930g">
+<style>
+  .sim{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:0 14px; margin-bottom:10px; }
+  .sim.is-bad{ border-color:var(--danger); }
+  .sim.is-warn{ border-color:var(--gold); }
+  .sim-top{ display:flex; align-items:center; gap:10px; min-height:56px; padding:8px 0; cursor:pointer; list-style:none; -webkit-tap-highlight-color:transparent; }
+  .sim-top::-webkit-details-marker{ display:none; }
+  .sim-tt{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .sim-name{ font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:18px; }
+  .sim-tt .sim-phone{ font-size:15px; color:var(--ink-soft); font-weight:500; }
+  .dot{ flex:none; width:12px; height:12px; border-radius:50%; background:var(--ok); }
+  .dot.warn{ background:var(--gold); } .dot.bad{ background:var(--danger); } .dot.idle{ background:var(--ink-faint); }
+  .chev{ flex:none; width:22px; height:22px; color:var(--ink-faint); transition:transform .2s ease; }
+  .sim[open] .chev{ transform:rotate(180deg); }
+  .sim-body{ padding:0 0 14px; border-top:1px solid var(--line); animation:simDown .22s ease-out; }
+  @keyframes simDown{ from{ opacity:0; transform:translateY(-8px); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .sim-body{ animation:none; } .chev{ transition:none; } }
+  .pill{ flex:none; font-size:15px; font-weight:600; border-radius:999px; padding:4px 10px; background:var(--ok-soft); color:var(--ok); }
+  .pill.bad{ background:var(--danger-soft); color:var(--danger); }
+  .pill.warn{ background:var(--gold-soft); color:var(--gold); }
+  .pill.idle{ background:var(--surface-2, rgba(127,127,127,.15)); color:var(--text-2, inherit); }
+  .sim-sub{ margin-top:10px; font-size:16px; color:var(--ink-soft); }
+  .sim-phone{ font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--ink); }
+  .sim-prob{ margin-top:10px; padding:10px 12px; border-radius:var(--radius-sm); background:var(--danger-soft); color:var(--danger); font-size:16px; line-height:1.4; }
+  .sim-prob.warn{ background:var(--gold-soft); color:var(--gold); }
+  .sim-h{ margin:14px 0 6px; font-size:15px; font-weight:600; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.04em; }
+  .task{ display:flex; gap:10px; align-items:baseline; padding:6px 0; font-size:16px; line-height:1.4; border-top:1px solid var(--line); }
+  .task:first-of-type{ border-top:none; }
+  .task-what{ flex:1; min-width:0; }
+  .task-when{ flex:none; font-size:15px; color:var(--ink-soft); }
+  .task.late .task-when{ color:var(--gold); font-weight:600; }
+  .drow{ display:flex; align-items:center; gap:10px; padding:4px 0; }
+  .drow label{ flex:1; font-size:16px; }
+  .drow input{ flex:none; min-height:44px; min-width:150px; font:inherit; font-size:16px; color:var(--ink);
+    background:var(--surface-2); border:1px solid var(--line-strong); border-radius:var(--radius-sm); padding:6px 10px; }
+  .due{ margin-top:8px; padding:10px 12px; border-radius:var(--radius-sm); background:var(--surface-2); font-size:16px; line-height:1.4; }
+  .due.soon{ background:var(--gold-soft); color:var(--gold); font-weight:600; }
+  .due.over{ background:var(--danger-soft); color:var(--danger); font-weight:600; }
+  .due.none{ color:var(--ink-soft); }
+  .sim .qactions{ margin-top:10px; }
+  .sum{ font-size:16px; color:var(--ink-soft); margin:4px 0 14px; line-height:1.45; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-head">
+    <a class="back-link" href="/" aria-label="Назад в хаб">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Хаб
+    </a>
+    <h1>SIM · номера</h1>
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Настройки темы" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
+      <div class="theme-popover" id="themePopover" hidden>
+        <p class="popover-label">Оформление</p>
+        <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Тема оформления">
+          <button class="segmented-btn" data-value="auto" type="button">Авто</button>
+          <button class="segmented-btn" data-value="dark" type="button">Тёмная</button>
+          <button class="segmented-btn" data-value="light" type="button">Светлая</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gate" class="gate hidden"></div>
+
+<main id="app" class="content hidden">
+  <p class="sum" id="sum">Загрузка…</p>
+  <div id="list"></div>
+  <p class="section-hint">Без пополнения 6 месяцев оператор отключает номер, поэтому срок — 5 месяцев от последнего пополнения
+    (или от подключения). За неделю до срока и в день срока приходит напоминание в Спички.
+    Статус Telegram пульт берёт из работы программ на номере, сам в Telegram не заходит.</p>
+</main>
+
+<script src="/static/core.js?v=20261006t"></script>
+<script src="/static/sims.js?v=20261203a"></script>
+</body>
+</html>

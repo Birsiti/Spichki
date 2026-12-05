@@ -1,0 +1,73 @@
+<!-- изменено 2026-10-21 14:30 -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Футурис · Пульт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var pref = 'auto'; try { pref = localStorage.getItem('app_mode_override') || 'auto'; } catch(e){}
+  var scheme = pref !== 'auto' ? pref : ((tg && tg.colorScheme) ? tg.colorScheme
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', scheme);
+})();
+</script>
+<link rel="stylesheet" href="/static/pult.css?v=20260930g">
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-head">
+    <a class="back-link" href="/" aria-label="Назад в хаб">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Хаб
+    </a>
+    <h1>Футурис · Пульт</h1>
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Настройки темы" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
+      <div class="theme-popover" id="themePopover" hidden>
+        <p class="popover-label">Оформление</p>
+        <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Тема оформления">
+          <button class="segmented-btn" data-value="auto" type="button">Авто</button>
+          <button class="segmented-btn" data-value="dark" type="button">Тёмная</button>
+          <button class="segmented-btn" data-value="light" type="button">Светлая</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="gate" class="gate hidden"></div>
+<main id="app" class="content hidden">
+  <div class="status-line" id="statusLine">Загрузка…</div>
+  <div class="stat-grid">
+    <button class="stat-tile" id="liveTile" type="button" aria-expanded="false" aria-controls="peopleBlock" style="text-align:left;font:inherit;color:inherit;cursor:pointer"><div class="stat-value" id="stLive">–</div><div class="stat-label">живых людей ▾</div></button>
+    <div class="stat-tile"><div class="stat-value" id="stOpen">–</div><div class="stat-label">заявок открыто</div></div>
+    <div class="stat-tile"><div class="stat-value" id="stTotal">–</div><div class="stat-label">заявок всего</div></div>
+  </div>
+  <div id="peopleBlock" hidden>
+    <h2 class="section-title">Живые люди <span class="count" id="peopleCount"></span></h2>
+    <p class="section-hint">Первый и последний заход, число заходов (заход — открытие после паузы от 30 минут). Свежие сверху. До 21.10 считались только регистрации.</p>
+    <div id="people"></div>
+  </div>
+  <h2 class="section-title">Тех задание <span class="count" id="briefsCount"></span></h2>
+  <p class="section-hint">Что заказчики наговорили или написали в разделе «Тех задание»; сразу приходит и в чат Спичек.</p>
+  <div id="briefs"></div>
+  <h2 class="section-title">Заявки <span class="count" id="ticketsCount"></span></h2>
+  <p class="section-hint">Последние 30. «демо» — заявка от демо-персонажа.</p>
+  <div id="tickets"></div>
+  <h2 class="section-title">События</h2>
+  <div id="events"></div>
+</main>
+<script src="/static/core.js?v=20261006t"></script>
+<script src="/static/futuris.js?v=20261021c"></script>
+</body>
+</html>

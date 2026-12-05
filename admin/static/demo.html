@@ -1,0 +1,96 @@
+<!-- изменено 2026-10-21 12:30 -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Демо · Пульт</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var pref = 'auto'; try { pref = localStorage.getItem('app_mode_override') || 'auto'; } catch(e){}
+  var scheme = pref !== 'auto' ? pref : ((tg && tg.colorScheme) ? tg.colorScheme
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', scheme);
+})();
+</script>
+<link rel="stylesheet" href="/static/pult.css?v=20260930g">
+<style>
+.demo-list{ display:grid; gap:12px; }
+.demo-tile{
+  display:flex; align-items:center; gap:14px; min-height:64px; padding:14px 16px; text-decoration:none; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); -webkit-tap-highlight-color:transparent;
+}
+.demo-tile:active{ background:var(--surface-2); }
+.demo-ico{ flex:none; width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  background:var(--accent-soft); color:var(--accent); font-size:22px; }
+.demo-body{ flex:1; min-width:0; }
+.demo-name{ display:block; font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:18px; }
+.demo-sub{ display:block; color:var(--ink-soft); font-size:15.5px; line-height:1.35; }
+.demo-arrow{ flex:none; width:20px; height:20px; color:var(--ink-faint); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-head">
+    <a class="back-link" href="/" aria-label="Назад в хаб">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Хаб
+    </a>
+    <h1>Демо</h1>
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Настройки темы" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
+      <div class="theme-popover" id="themePopover" hidden>
+        <p class="popover-label">Оформление</p>
+        <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Тема оформления">
+          <button class="segmented-btn" data-value="auto" type="button">Авто</button>
+          <button class="segmented-btn" data-value="dark" type="button">Тёмная</button>
+          <button class="segmented-btn" data-value="light" type="button">Светлая</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<main class="content">
+  <p class="section-hint">Демо-проекты студии — показываем клиентам, пока нет заказа.</p>
+  <nav class="demo-list" aria-label="Демо-проекты">
+    <a class="demo-tile" href="/futuris">
+      <span class="demo-ico" aria-hidden="true">🏢</span>
+      <span class="demo-body"><span class="demo-name">Футурис</span><span class="demo-sub" id="subFuturis">Бизнес-центр: люди, заявки</span></span>
+      <svg class="demo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="demo-tile" href="https://t.me/Tort_BY_bot">
+      <span class="demo-ico" aria-hidden="true">🎂</span>
+      <span class="demo-body"><span class="demo-name">Тортики</span><span class="demo-sub">Склад тортов — @Tort_BY_bot</span></span>
+      <svg class="demo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="demo-tile" href="https://docs.tg-studio.xyz/app">
+      <span class="demo-ico" aria-hidden="true">📄</span>
+      <span class="demo-body"><span class="demo-name">Бланк</span><span class="demo-sub">Автозаполнение документов — docs.tg-studio.xyz</span></span>
+      <svg class="demo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="demo-tile" href="https://t.me/allo_BY_Bot">
+      <span class="demo-ico" aria-hidden="true">📞</span>
+      <span class="demo-body"><span class="demo-name">Алло</span><span class="demo-sub">Голосовой секретарь — @allo_BY_Bot</span></span>
+      <svg class="demo-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </nav>
+</main>
+<script src="/static/core.js?v=20261006t"></script>
+<script>
+Pult.boot({ back: true });
+fetch('/api/hub').then(function(r){ return r.ok ? r.json() : null; }).then(function(h){
+  var f = h && h.futuris; if (!f) return;
+  document.getElementById('subFuturis').textContent = 'Людей ' + f.live + ' · заявок открыто ' + f.open + ' из ' + f.tickets;
+}).catch(function(){});
+</script>
+</body>
+</html>

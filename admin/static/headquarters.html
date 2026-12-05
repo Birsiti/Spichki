@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Спички — Штаб</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>try{var p=localStorage.getItem('app_mode_override')||'auto';document.documentElement.dataset.theme=p==='auto'?(window.Telegram?.WebApp?.initData?window.Telegram.WebApp.colorScheme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p;}catch(e){document.documentElement.dataset.theme='dark';}</script>
+<link rel="stylesheet" href="/static/headquarters.css?v=2">
+<script src="/static/headquarters.js?v=1" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-7 4 14 3-7h5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m3 3 19 9-19 9 4-9-4-9Zm4 9h15"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="m5 10 2-6h10l2 6M3 10h18v9H3zm0 9v2m18-2v2M6 14h2m8 0h2"/></symbol>
+<symbol id="i-work" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 13h18"/></symbol>
+<symbol id="i-studio" viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="m17 9 5-3v12l-5-3"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="5" cy="9" rx="2" ry="3"/><ellipse cx="10" cy="5" rx="2" ry="3"/><ellipse cx="16" cy="5" rx="2" ry="3"/><ellipse cx="20" cy="10" rx="2" ry="3"/><path d="M7 17c0-3 3-5 5-5s5 2 5 5c0 5-3 2-5 2s-5 3-5-2Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20v-7h4v7m2 0V8h4v12m2 0V3h4v17"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-sim" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><rect x="9" y="11" width="7" height="7" rx="1"/><path d="M12.5 11v7M9 14.5h7"/></symbol>
+<symbol id="i-drone" viewBox="0 0 24 24"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="m7 7 3 3m7-3-3 3m-7 7 3-3m7 3-3-3"/></symbol>
+<symbol id="i-demo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v12H3zM7 13h10m-10 3h7"/></symbol>
+</defs></svg>
+<main class="page" id="home">
+ <header class="brand"><div><div class="brand-title"><span class="mark" aria-hidden="true"></span><h1>Спички</h1></div><p>Операционный центр владельца</p></div><div class="tools"><button id="theme" aria-label="Настройки темы" aria-expanded="false"><svg><use href="#i-sun"/></svg></button><button id="about" aria-label="О приложении"><svg><use href="#i-info"/></svg></button><div class="popover" id="theme-menu" hidden><button data-theme="auto">Авто</button><button data-theme="dark">Тёмная</button><button data-theme="light">Светлая</button></div></div></header>
+ <section id="gate" class="panel" hidden><h2>Вход в штаб</h2><p id="gate-message">Откройте «Спички» в Telegram или введите код доступа.</p><form id="login"><label for="code">Код доступа</label><input id="code" type="password" autocomplete="off" required><button class="primary">Войти</button></form></section>
+ <div id="dashboard" hidden>
+  <section class="panel hero" aria-labelledby="hero-title"><div class="hero-heading"><h2 id="hero-title">Ваш штаб</h2><span id="updated">Загрузка…</span></div><div class="health-title"><span class="pulse"><svg><use href="#i-pulse"/></svg></span><div><strong id="summary">Нет данных</strong><p id="attention" class="state unknown">Получаем состояние</p></div></div><div class="metrics" id="metrics"><div><span>CPU</span><strong>—</strong><progress max="100" value="0"></progress></div><div><span>ОЗУ</span><strong>—</strong><progress max="100" value="0"></progress></div><div><span>Диск</span><strong>—</strong><progress max="100" value="0"></progress></div></div><p id="backup" class="backup">Бэкап: нет данных</p></section>
+  <section id="tools"><div class="section-title"><h2>Пульты</h2></div><div class="stack console-list">
+   <a class="project console-card" href="/arenda"><span class="tile-icon"><svg aria-hidden="true"><use href="#i-car"/></svg></span><span class="console-text"><strong>BY Taxi</strong><small>Аренда, объявления и сводки</small></span><svg class="chevron" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <a class="project console-card" href="https://birsiti.github.io/Budni/admin/admin.html"><span class="tile-icon"><svg aria-hidden="true"><use href="#i-work"/></svg></span><span class="console-text"><strong>Будни</strong><small>Вакансии, очередь и источники</small></span><svg class="chevron" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <a class="project console-card" href="/sims"><span class="tile-icon"><svg aria-hidden="true"><use href="#i-sim"/></svg></span><span class="console-text"><strong>SIM</strong><small>Номера Telegram и пополнение</small></span><svg class="chevron" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <a class="project console-card" href="/drones"><span class="tile-icon"><svg aria-hidden="true"><use href="#i-drone"/></svg></span><span class="console-text"><strong>Дроны</strong><small>Новости и публикации</small></span><svg class="chevron" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <a class="project console-card" href="/demo"><span class="tile-icon"><svg aria-hidden="true"><use href="#i-demo"/></svg></span><span class="console-text"><strong>Демо</strong><small>Демонстрационные приложения</small></span><svg class="chevron" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+   <a class="project console-card" href="/overview"><span class="tile-icon"><svg aria-hidden="true"><use href="#i-folder"/></svg></span><span class="console-text"><strong>Карточки проектов</strong><small>Сделано и запланировано</small></span><svg class="chevron" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div></section>
+  <section id="reminder-section"><div class="section-title"><h2>Напоминания</h2><a class="square" href="/tasks" aria-label="Добавить напоминание"><svg><use href="#i-plus"/></svg></a></div><div id="reminders" class="stack"><p>Загрузка…</p></div><a class="text-link" href="/tasks">Все задачи и напоминания <svg><use href="#i-arrow"/></svg></a></section>
+  <a class="assistant panel" href="/central?project=tg-assistant"><svg><use href="#i-send"/></svg><span><strong>TG Assistant</strong><small>Спросить AI…</small></span><span class="send"><svg><use href="#i-arrow"/></svg></span></a>
+  <section id="projects"><div class="section-title"><h2>Проекты</h2><a href="/central">TG-Central <svg><use href="#i-arrow"/></svg></a></div><div id="project-list" class="stack"></div></section>
+  <p id="notice" role="status" aria-live="polite"></p>
+ </div>
+</main>
+<nav class="bottom" aria-label="Главное меню"><a href="#home" aria-current="page"><svg><use href="#i-home"/></svg>Главная</a><a href="#tools"><svg><use href="#i-grid"/></svg>Пульты</a><a href="/overview"><svg><use href="#i-chart"/></svg>Сводки</a><a href="#projects"><svg><use href="#i-folder"/></svg>Проекты</a></nav>
+<dialog id="about-dialog"><h2>Спички</h2><p>Личный штаб управления проектами.</p><a href="https://t.me/tg_studio_BY_bot">Сделано в TG-Studio</a><form method="dialog"><button class="primary">Закрыть</button></form></dialog>
+</body>
+</html>

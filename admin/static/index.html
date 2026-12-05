@@ -1,0 +1,823 @@
+<!-- изменено 2026-11-16 19:07 -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spihki — хаб</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+// До первой отрисовки — иначе вспышка не той темой при явном выборе Тёмная/Светлая.
+// 'auto'|'dark'|'light' в localStorage, тот же ключ читает переключатель ниже.
+(function(){
+  var pref = 'auto';
+  try { pref = localStorage.getItem('app_mode_override') || 'auto'; } catch (e) {}
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var scheme = pref !== 'auto' ? pref : ((tg && tg.initData && tg.colorScheme) ? tg.colorScheme
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', scheme);
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --radius:14px; --radius-sm:10px;
+}
+:root[data-theme="dark"]{
+  --bg:#111417; --surface:#1A1E22; --surface-2:#20252A; --surface-3:#262B31;
+  --ink:#EDEFF0; --ink-soft:#8C949C; --ink-faint:#565D64;
+  --accent:#2AABEE; --accent-dark:#1B8FCB; --accent-soft:rgba(42,171,238,.14);
+  --ok:#38A89D; --ok-soft:rgba(56,168,157,.14);
+  --danger:#E5626A; --danger-soft:rgba(229,98,106,.12);
+  --line:#2A2F35; --line-strong:#3A414A;
+}
+:root[data-theme="light"]{
+  --bg:#F4F6F8; --surface:#FFFFFF; --surface-2:#EEF1F4; --surface-3:#E4E8EC;
+  --ink:#171A1D; --ink-soft:#5B6570; --ink-faint:#98A1AA;
+  --accent:#2AABEE; --accent-dark:#1B8FCB; --accent-soft:rgba(42,171,238,.12);
+  --ok:#2E9B8F; --ok-soft:rgba(46,155,143,.12);
+  --danger:#D6505A; --danger-soft:rgba(214,80,90,.10);
+  --line:#E2E6EA; --line-strong:#CDD3D9;
+}
+*{ box-sizing:border-box; }
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'Inter',sans-serif; font-size:20px; line-height:1.5;
+  padding:24px 16px 48px;
+}
+h1,.label{ font-family:'Chakra Petch',sans-serif; }
+.mono{ font-family:'JetBrains Mono',monospace; }
+
+.page{ max-width:920px; margin:0 auto; }
+.header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+.header h1{ font-size:25px; font-weight:700; margin:0; letter-spacing:.01em; }
+.header h1{ font-size:30px; }
+.header .updated{ color:var(--ink-faint); font-size:18px; margin-top:2px; }
+.header-sub{ display:flex; align-items:center; flex-wrap:wrap; gap:4px 12px; }
+.btn-refresh{
+  min-height:44px; padding:0 4px; background:none; border:none; color:var(--accent);
+  font-family:'Inter',sans-serif; font-size:18px; font-weight:500; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.btn-refresh svg{ width:16px; height:16px; }
+.btn-refresh:disabled{ color:var(--ink-faint); cursor:default; }
+.btn-refresh.spinning svg{ animation:spin 1s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+.theme-toggle-wrap{ position:relative; flex:none; }
+.theme-toggle-btn{
+  width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:var(--surface-2); border:1px solid var(--line); color:var(--ink-soft); cursor:pointer;
+  -webkit-tap-highlight-color:transparent; transition:background 150ms ease, color 150ms ease;
+}
+.theme-toggle-btn svg{ width:20px; height:20px; }
+
+.theme-popover{
+  position:absolute; top:calc(100% + 8px); right:0; z-index:20; width:240px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px; box-shadow:0 12px 28px rgba(0,0,0,.32);
+}
+.theme-popover[hidden]{ display:none; }
+.theme-popover .popover-label{
+  font-family:'Chakra Petch',sans-serif; font-size:14px; text-transform:uppercase;
+  letter-spacing:.04em; color:var(--ink-faint); margin:0 0 10px;
+}
+
+.segmented{
+  display:flex; background:var(--surface-2); border-radius:var(--radius-sm); padding:4px; gap:4px;
+}
+.segmented-btn{
+  flex:1; min-height:38px; padding:0 10px; border:none; background:transparent; color:var(--ink-soft);
+  font-family:'Inter',sans-serif; font-weight:600; font-size:16px;
+  border-radius:calc(var(--radius-sm) - 2px); cursor:pointer; white-space:nowrap;
+  transition:background 150ms ease, color 150ms ease;
+}
+.segmented-btn.active{ background:var(--surface-3); color:var(--ink); }
+.segmented-btn:not(.active):active{ background:var(--surface-3); }
+
+.grid{ display:grid; gap:12px; }
+
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  overflow:hidden;
+}
+.card-head{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:16px 18px; cursor:pointer; user-select:none; min-height:44px;
+  -webkit-tap-highlight-color:transparent;
+}
+.card-title{ display:flex; align-items:center; gap:10px; min-width:0; }
+.card-title .name{ font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:20px; }
+.card-title .teaser{
+  color:var(--ink-soft); font-size:18px; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; max-width:360px;
+}
+.chevron{
+  flex:none; width:20px; height:20px; color:var(--ink-faint);
+  transition:transform 200ms ease;
+}
+.card.open .chevron{ transform:rotate(180deg); }
+
+.card-body{
+  display:grid; grid-template-rows:0fr; transition:grid-template-rows 220ms ease;
+}
+.card.open .card-body{ grid-template-rows:1fr; }
+.card-body-inner{ overflow:hidden; }
+.card-body-content{ padding:0 18px 18px; border-top:1px solid var(--line); }
+
+.block{ margin-top:14px; }
+.block-label{
+  font-family:'Chakra Petch',sans-serif; font-size:16px; text-transform:uppercase;
+  letter-spacing:.04em; color:var(--ink-soft); margin-bottom:6px; display:flex; align-items:center; gap:6px;
+}
+.block-label.done{ color:var(--ok); }
+.block-label.needed{ color:var(--accent); }
+.block-text{ white-space:pre-wrap; font-size:19px; color:var(--ink); line-height:1.6; }
+
+.meta{ margin-top:14px; font-size:17px; color:var(--ink-faint); }
+
+.empty{ text-align:center; color:var(--ink-faint); padding:64px 16px; font-size:19px; }
+.error{ text-align:center; color:var(--danger); padding:24px 16px; font-size:19px; }
+
+.section-header{ margin:36px 0 12px; }
+.section-header h2{
+  font-family:'Chakra Petch',sans-serif; font-size:21px; font-weight:600; margin:0;
+  letter-spacing:.01em;
+}
+.section-header .hint{ color:var(--ink-faint); font-size:18px; margin-top:2px; }
+
+.taxi-card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:6px 18px;
+}
+.channel-row{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:12px 0; border-bottom:1px solid var(--line); min-height:44px;
+}
+.channel-row:last-child{ border-bottom:none; }
+.channel-row.inactive{ opacity:.5; }
+.channel-id{ font-family:'JetBrains Mono',monospace; font-size:18px; word-break:break-all; }
+.channel-title{ color:var(--ink-soft); font-size:17px; margin-top:2px; }
+
+.btn-icon{
+  flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+  background:transparent; border:none; color:var(--ink-faint); cursor:pointer;
+  border-radius:var(--radius-sm); -webkit-tap-highlight-color:transparent;
+}
+
+.btn-text{
+  flex:none; min-height:44px; padding:0 12px; background:transparent; border:1px solid var(--line-strong);
+  color:var(--ink-soft); border-radius:var(--radius-sm); font-family:'Inter',sans-serif; font-size:18px;
+  cursor:pointer;
+}
+
+.channel-add{ display:flex; gap:8px; padding:14px 0; }
+.channel-add input{
+  flex:1; min-height:44px; background:var(--surface-2); border:1px solid var(--line);
+  border-radius:var(--radius-sm); padding:0 14px; color:var(--ink); font-size:20px;
+  font-family:'Inter',sans-serif;
+}
+.channel-add input:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+.channel-add button{
+  flex:none; min-height:44px; padding:0 20px; background:var(--accent); color:#0A1E27; border:none;
+  border-radius:var(--radius-sm); font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:19px;
+  cursor:pointer; transition:background 150ms ease;
+}
+.channel-add button:disabled{ opacity:.5; cursor:not-allowed; }
+
+.header{ flex-wrap:nowrap; align-items:flex-start; margin-bottom:18px; }
+.header-actions{ display:flex; align-items:center; gap:8px; flex:none; }
+.header .updated{ font-size:18px; margin:0; }
+.header-sub{ display:block; }
+.refresh-note{ color:var(--accent); font-size:18px; }
+.refresh-note:empty{ display:none; }
+.icon-btn{
+  position:relative; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background:var(--surface-2); border:1px solid var(--line); color:var(--ink-soft); cursor:pointer;
+  -webkit-tap-highlight-color:transparent; transition:background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.icon-btn svg{ width:20px; height:20px; }
+.icon-btn:active{ background:var(--surface-3); }
+.icon-btn:disabled{ color:var(--ink-faint); cursor:default; }
+.icon-btn.spinning svg{ animation:spin 1s linear infinite; }
+.icon-btn.health-ok{ color:var(--ok); background:var(--ok-soft); border-color:var(--ok); }
+.icon-btn.health-bad{ color:var(--danger); background:var(--danger-soft); border-color:var(--danger); }
+.icon-btn .bad-count{
+  position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:9px;
+  background:var(--danger); color:#fff; font-size:13px; font-weight:700; line-height:18px; text-align:center;
+}
+.health-popover{ width:min(320px, calc(100vw - 32px)); }
+.health-strip{ display:flex; flex-direction:column; gap:6px; }
+.pult-list{ display:grid; gap:12px; }
+.pult{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; }
+.pult{ padding:0; overflow:hidden; }
+.pult-head{ display:flex; align-items:center; gap:10px; width:100%; min-height:56px; padding:14px 16px; border:none;
+  background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.pult-head:active{ background:var(--surface-2); }
+.pult-count{ color:var(--ink-soft); font-size:17px; flex:none; }
+.pult.open .chevron{ transform:rotate(180deg); }
+.pult-body{ padding:0 16px 14px; }
+.pult-body .pult-date{ margin-top:8px; }
+.pult-emoji{ font-size:25px; line-height:1; flex:none; }
+.pult-name{ font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:23px; flex:1; min-width:0; }
+.pult-date{ color:var(--ink-faint); font-size:16px; flex:none; }
+.pult-cols{ display:grid; gap:8px; }
+.pult-col{ border-radius:var(--radius-sm); padding:10px 12px; }
+.pult-col.done{ background:var(--ok-soft); }
+.pult-col.todo{ background:var(--accent-soft); }
+.pult-col h3{ margin:0 0 6px; font-family:'Chakra Petch',sans-serif; font-size:17px; text-transform:uppercase; letter-spacing:.04em; }
+.pult-col.done h3{ color:var(--ok); }
+.pult-col.todo h3{ color:var(--accent); }
+.pult-col ul{ list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.pult-col li{ font-size:19px; line-height:1.4; display:flex; gap:8px; }
+.pult-col li .em{ flex:none; }
+.pult-col li .tx{ min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+.pult-col.open li .tx{ -webkit-line-clamp:unset; }
+.pult-more{
+  margin-top:6px; min-height:32px; padding:0; background:none; border:none; color:var(--ink-soft);
+  font:inherit; font-size:18px; cursor:pointer;
+}
+.pult-empty{ color:var(--ink-faint); font-size:18px; }
+/* блок «Сейчас»: статус под названием, разделы Дальше / Ждём / Готово */
+.pult-title{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.pult.open .pult-head, .pult .pult-head{ align-items:flex-start; }
+.pult-head .pult-emoji{ margin-top:3px; }
+.pult-head .chevron{ margin-top:6px; }
+.pult-title .pult-name{ flex:none; }
+.pult-status{ font-size:17px; color:var(--ink-soft); line-height:1.35; }
+.brief-sec{ margin-top:12px; }
+.brief-sec h3{ margin:0 0 6px; font-family:'Chakra Petch',sans-serif; font-size:15px; text-transform:uppercase; letter-spacing:.04em; }
+.brief-sec.next h3{ color:var(--accent); }
+.brief-sec.wait h3{ color:#D8B44C; }
+:root[data-theme="light"] .brief-sec.wait h3{ color:#A9790E; }
+.brief-sec.done h3{ color:var(--ok); }
+.brief-sec ul{ margin:0; padding:0 0 0 18px; display:grid; gap:5px; }
+.brief-sec li{ font-size:18px; line-height:1.4; }
+.brief-sec.done li{ color:var(--ink-soft); }
+.pult-body .pult-date{ margin-top:12px; }
+@media (min-width:640px){ .pult-cols{ grid-template-columns:1fr 1fr; } }
+.health-strip-old{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+.health-chip{
+  display:flex; align-items:center; gap:8px; padding:8px 0; font-size:18px;
+}
+.health-chip .state{ margin-left:auto; text-align:right; }
+.health-dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+.health-dot.ok{ background:var(--ok); }
+.health-dot.stale{ background:var(--danger); }
+.health-dot.unknown{ background:var(--ink-faint); }
+.health-chip .proj{ font-weight:600; color:var(--ink); }
+.health-chip .state{ color:var(--ink-soft); }
+.health-chip.stale .state{ color:var(--danger); }
+
+/* hover — только там, где есть настоящий указатель: на телефоне :hover «залипает» после тапа */
+@media (hover:hover){
+  .theme-toggle-btn:hover{ background:var(--surface-3); color:var(--ink); }
+  .card-head:hover{ background:var(--surface-2); }
+  .btn-icon:hover{ background:var(--danger-soft); color:var(--danger); }
+  .btn-text:hover{ border-color:var(--accent); color:var(--accent); }
+  .channel-add button:hover{ background:var(--accent-dark); }
+}
+/* нажатие пальцем — видимый отклик вместо hover */
+.card-head:active{ background:var(--surface-2); }
+.btn-icon:active{ background:var(--danger-soft); color:var(--danger); }
+button, .card-head{ touch-action:manipulation; }
+/* фокус с клавиатуры — видимое кольцо (мышью/пальцем не мешает) */
+button:focus-visible, .card-head:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+.card-head{ width:100%; border:none; background:transparent; color:inherit; font:inherit; text-align:left; }
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (prefers-reduced-motion:reduce){
+  *{ transition:none !important; animation:none !important; }
+}
+
+/* ---------- хаб: плитки пультов (как nav-tile у Будни) ---------- */
+.hub-list{ display:grid; gap:10px; margin:0 0 22px; }
+.hub-tile{
+  display:flex; align-items:center; gap:12px; min-height:64px; padding:14px;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  text-decoration:none; color:inherit; touch-action:manipulation;
+}
+.hub-tile:active{ background:var(--surface-2); }
+.hub-ico{ width:40px; height:40px; border-radius:12px; flex:none; display:flex; align-items:center; justify-content:center;
+  background:var(--accent-soft); color:var(--accent); }
+.hub-ico svg{ width:22px; height:22px; }
+.hub-body{ flex:1; min-width:0; }
+.hub-name{ display:block; font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:20px; }
+.hub-sub{ display:block; font-size:17px; color:var(--ink-soft); margin-top:1px; }
+.hub-arrow{ width:18px; height:18px; color:var(--ink-faint); flex:none; }
+@media (hover:hover){ .hub-tile:hover{ border-color:var(--line-strong); } }
+.hub-tile-main{ border-color:var(--accent); }
+.hub-tile-main .hub-ico{ background:var(--accent); color:#fff; }
+.hub-tile[hidden]{ display:none; }
+.central-nav{ margin-bottom:24px; }
+.central-nav .hub-ico{ background:var(--accent-soft); color:var(--accent); }
+.hub-sub.hub-warn{ color:var(--danger); }
+.hub-tile-sims .hub-ico{ background:var(--ok-soft); color:var(--ok); }
+.hub-tile-arenda .hub-ico{ background:rgba(245,179,1,.16); color:#F5B301; }   /* жёлтый такси, как в самом боте */
+:root[data-theme="light"] .hub-tile-arenda .hub-ico{ background:rgba(245,179,1,.22); color:#A67800; }
+body{ padding-bottom:max(40px, calc(24px + env(safe-area-inset-bottom, 0px))); }
+
+/* ---------- вход (карточки закрыты кодом: там условия сделок и зарплаты) и «устарело» ---------- */
+.gate{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px 18px; }
+.gate h2{ font-family:'Chakra Petch',sans-serif; font-size:23px; margin:0 0 8px; }
+.gate p{ margin:0 0 14px; color:var(--ink-soft); font-size:18px; }
+.gate input{ width:100%; min-height:48px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm);
+  padding:0 14px; color:var(--ink); font-size:20px; font-family:'Inter',sans-serif; margin-bottom:10px; }
+.gate input:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+.gate button{ min-height:48px; padding:0 22px; background:var(--accent); color:#0A1E27; border:none; border-radius:var(--radius-sm);
+  font-family:'Chakra Petch',sans-serif; font-weight:600; font-size:19px; cursor:pointer; touch-action:manipulation; }
+.gate-err{ margin-top:10px; color:var(--danger); font-size:18px; }
+.stale-note{ margin:0 0 14px; padding:12px 14px; border-radius:var(--radius); background:var(--danger-soft);
+  border:1px solid var(--danger); color:var(--ink); font-size:18px; line-height:1.45; }
+.stale-note[hidden]{ display:none; }
+.pult-date.old{ color:var(--danger); }
+.health-note{ color:var(--danger); }
+
+@media (max-width:520px){
+  .card-title .teaser{ display:none; }
+  .channel-add{ flex-direction:column; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>Хаб</h1>
+      <div class="header-sub">
+        <div class="updated" id="global-updated"></div>
+        <div class="refresh-note" id="refreshNote" role="status"></div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="refreshBtn" type="button" aria-label="Обновить сейчас: перечитать заметки из Obsidian" title="Обновить сейчас">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6M16.5 3.5v3.8h-3.8"/></svg>
+      </button>
+      <div class="theme-toggle-wrap">
+        <button class="icon-btn" id="healthBtn" type="button" aria-label="Проверка сервисов" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>
+          <span class="bad-count" id="badCount" hidden></span>
+        </button>
+        <div class="theme-popover health-popover" id="healthPopover" hidden>
+          <p class="popover-label">Сервисы</p>
+          <div class="health-strip" id="healthStrip"><div class="empty" style="padding:0;">Проверяю…</div></div>
+        </div>
+      </div>
+      <div class="theme-toggle-wrap">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Настройки темы" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+          </svg>
+        </button>
+        <div class="theme-popover" id="themePopover" hidden>
+          <p class="popover-label">Оформление</p>
+          <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Тема оформления">
+            <button class="segmented-btn" data-value="auto" type="button">Авто</button>
+            <button class="segmented-btn" data-value="dark" type="button">Тёмная</button>
+            <button class="segmented-btn" data-value="light" type="button">Светлая</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="hub-list central-nav" aria-label="TG-Central">
+    <a class="hub-tile hub-tile-main" href="/central">
+      <span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></span>
+      <span class="hub-body"><span class="hub-name">TG-Central</span><span class="hub-sub">Личный ИИ и память пяти проектов</span></span>
+      <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </nav>
+  <nav class="hub-list" aria-label="Пульты проектов">
+    <a class="hub-tile" href="/tasks" hidden>
+      <span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2.5"/><path d="M8 2.5v3M16 2.5v3M8 11l2 2 4-4M8 17h8"/></svg></span>
+      <span class="hub-body"><span class="hub-name">Ежедневник</span><span class="hub-sub" id="hubTasks">Задачи и напоминания — те же, что в чате</span></span>
+      <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="hub-tile hub-tile-arenda" href="/arenda">
+      <span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="16" r="1.5"/><circle cx="16.5" cy="16" r="1.5"/><path d="M10 3h4v3h-4z"/></svg></span>
+      <span class="hub-body"><span class="hub-name">Такси</span><span class="hub-sub" id="hubArenda">BY-TAXI.BY: канал, бот, сайт</span><span class="hub-sub" id="hubTaxi">Чаты и канал «Такси РБ»</span></span>
+      <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="hub-tile" href="https://birsiti.github.io/Budni/admin/admin.html">
+      <span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></svg></span>
+      <span class="hub-body"><span class="hub-name">Будни_BY</span><span class="hub-sub" id="hubBudni">Вакансии: парсинг, очередь, источники</span></span>
+      <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="hub-tile hub-tile-sims" href="/sims">
+      <span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.5h7l4.5 4.5v13a1.5 1.5 0 01-1.5 1.5H7A1.5 1.5 0 015.5 20V4A1.5 1.5 0 017 2.5z"/><rect x="8.5" y="11" width="7" height="7" rx="1"/><path d="M12 11v7M8.5 14.5h7"/></svg></span>
+      <span class="hub-body"><span class="hub-name">SIM</span><span class="hub-sub" id="hubSims">Номера Telegram: что делают, статус, пополнение</span></span>
+      <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="hub-tile" href="/demo">
+      <span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10.5 21v-3h3v3"/></svg></span>
+      <span class="hub-body"><span class="hub-name">Демо</span><span class="hub-sub" id="hubFuturis">Футурис, Тортики, Бланк, Алло</span></span>
+      <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a class="hub-tile" href="/drones">
+      <span class="hub-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/><path d="M7 8l2 2M17 8l-2 2M7 16l2-2M17 16l-2-2"/></svg></span>
+      <span class="hub-body"><span class="hub-name">Дроны</span><span class="hub-sub" id="hubDrones">Новости в «Технику» АгроДроны.BY</span></span>
+      <svg class="hub-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+  </nav>
+  <div class="stale-note" id="staleNote" role="status" hidden></div>
+  <div class="pult-list" id="grid">
+    <div class="empty">Загрузка…</div>
+  </div>
+</div>
+
+<script>
+// ───────────────────────  Telegram Mini App (кнопка меню @Spihki_bot)  ───────────────────────
+const tg = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) ? window.Telegram.WebApp : null;
+const TOKEN_KEY = 'spihki_admin_token';   // объявлен ДО первого load(): иначе const в «мёртвой зоне»
+if (tg) {
+  tg.ready(); tg.expand();
+  if (tg.BackButton) tg.BackButton.hide();       // хаб — корень, назад некуда
+  if (tg.isVersionAtLeast && tg.isVersionAtLeast('7.7')) { try { tg.disableVerticalSwipes(); } catch (e) {} }
+  tg.onEvent && tg.onEvent('themeChanged', () => {
+    if (getModePref() === 'auto') document.documentElement.setAttribute('data-theme', systemScheme());
+  });
+}
+function confirmAsync(message) {
+  return new Promise(resolve => {
+    if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) {
+      try { tg.showConfirm(message, resolve); return; } catch (e) {}
+    }
+    resolve(window.confirm(message));
+  });
+}
+function alertAsync(message) {
+  return new Promise(resolve => {
+    if (tg && tg.showAlert && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) {
+      try { tg.showAlert(message, resolve); return; } catch (e) {}
+    }
+    window.alert(message); resolve();
+  });
+}
+
+// ───────────────────────  плитки хаба  ───────────────────────
+async function loadHub() {
+  try {
+    const resp = await fetch('/api/hub');
+    if (!resp.ok) return;
+    const h = await resp.json();
+    const k = h.tasks, ke = document.getElementById('hubTasks');
+    if (k) {
+      const parts = [k.today ? 'сегодня ' + k.today : 'на сегодня пусто'];
+      if (k.overdue) parts.push('просрочено ' + k.overdue);
+      if (k.done_today) parts.push('сделано ' + k.done_today);
+      ke.textContent = parts.join(' · ');
+      ke.classList.toggle('hub-warn', !!k.overdue);
+    }
+    const t = h.taxi, te = document.getElementById('hubTaxi');
+    if (t && te) te.textContent = 'Чаты: ' + (t.hourly_posts ? '' : 'посты выкл. · ') + t.messages_today + ' сообщ. · ' +
+      t.posts_today + ' в канале' + (t.pending ? ' · в очереди ' + t.pending : '') + (t.tension != null ? ' · ' + t.tension + '/10' : '');
+    const a = h.arenda, ae = document.getElementById('hubArenda');
+    if (a) ae.textContent = a.active + ' в ленте · +' + a.new_24h + ' впервые в ленте за 24 ч' + (a.leads_7d ? ' · заявок ' + a.leads_7d : '');
+    const sm = h.sims, se = document.getElementById('hubSims');   // 16.11: плитка «SIM»
+    if (sm && se && sm.bad) {
+      const p = [sm.n + ' номеров'];
+      if (sm.bad.length) p.push('проблема: ' + sm.bad.join(', '));
+      (sm.due || []).forEach(x => p.push((x.left < 0 ? 'просрочено ' : 'пополнить ') + x.name + ' до ' + x.date.slice(8, 10) + '.' + x.date.slice(5, 7)));
+      if (!sm.bad.length && !(sm.due || []).length) p.push(sm.warn.length ? 'не всё работает: ' + sm.warn.join(', ') : 'все работают');
+      if (sm.no_dates) p.push('без дат ' + sm.no_dates);
+      se.textContent = p.join(' · ');
+      se.classList.toggle('hub-warn', !!(sm.bad.length || (sm.due || []).length));
+    }
+    const f = h.futuris, fe = document.getElementById('hubFuturis');
+    if (f && fe) fe.textContent = 'Футурис, Тортики, Бланк, Алло · в Футурисе людей ' + f.live;
+    const d = h.drones, el = document.getElementById('hubDrones');
+    if (!d) { el.textContent = 'Ещё не развёрнуто на iMac'; return; }
+    el.textContent = (d.active ? '' : 'На паузе · ') + 'сегодня ' + d.published_today + '/' + d.per_day +
+      ' · в очереди ' + d.in_queue + ' · резерв ' + d.reserve + (d.archive ? ' · архив ' + d.archive : '');
+  } catch (e) {}
+}
+loadHub();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadHub(); });
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' +
+         d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
+function chevronSvg() {
+  return '<svg class="chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" ' +
+         'stroke-linecap="round" stroke-linejoin="round"><polyline points="5 7.5 10 12.5 15 7.5"></polyline></svg>';
+}
+
+const PULT_EMOJI = [
+  [/будни/i,'💼'],[/такси/i,'🚕'],[/дрон/i,'🚁'],[/секретар/i,'🗓️'],[/eft/i,'🚁'],
+  [/studio|студи/i,'🎨'],[/атк/i,'🛠️'],[/хозяйств|любан/i,'🌾'],[/звер/i,'🦊'],
+];
+function pultEmoji(name) {
+  const m = PULT_EMOJI.find(p => p[0].test(name || ''));
+  return m ? m[1] : '📁';
+}
+// Блок «Сейчас» (с 2026-09-30, собирает бот): **Статус:** … / **Дальше:** / **Ждём:** / **Готово:** + пункты «- ».
+// Старый формат «Сделано/Надо» тоже понимаем — на случай карточки, собранной до перехода.
+function parseBrief(text) {
+  const out = { status: '', next: [], wait: [], done: [] };
+  const map = { 'дальше': 'next', 'надо': 'next', 'ждём': 'wait', 'ждем': 'wait', 'готово': 'done', 'сделано': 'done' };
+  let cur = 'next';
+  (text || '').split('\n').forEach(raw => {
+    const line = raw.trim(); if (!line) return;
+    const m = line.match(/^[#*_\s]*(Статус|Дальше|Надо|Ждём|Ждем|Готово|Сделано)\s*[:*_]*\s*(.*)$/i);
+    if (m) {
+      const k = m[1].toLowerCase();
+      const rest = m[2].replace(/\*\*|__/g, '').trim();
+      if (k === 'статус') { out.status = rest; return; }
+      cur = map[k]; if (rest) out[cur].push(rest); return;
+    }
+    const item = line.replace(/^\s*(?:[-•*·]|\d+[.)])\s*/, '').replace(/\*\*|__/g, '').trim();
+    if (item) out[cur].push(item);
+  });
+  return out;
+}
+
+function briefList(kind, title, items) {
+  if (!items.length) return '';
+  return '<div class="brief-sec ' + kind + '"><h3>' + title + '</h3><ul>' +
+    items.map(t => '<li>' + escapeHtml(t) + '</li>').join('') + '</ul></div>';
+}
+
+function renderCard(row) {
+  const b = parseBrief(row.summary);
+  const stale = isStale(row.updated_at);
+  const card = document.createElement('section');
+  card.className = 'pult';  // закрыты по умолчанию: видно название и статус, остальное — по нажатию
+  // Текст — от модели по заметкам Obsidian: экранируем всё.
+  card.innerHTML =
+    '<button type="button" class="pult-head" aria-expanded="false">' +
+    '<span class="pult-emoji" aria-hidden="true">' + pultEmoji(row.direction) + '</span>' +
+    '<span class="pult-title"><span class="pult-name">' + escapeHtml(row.direction) + '</span>' +
+    (b.status ? '<span class="pult-status">' + escapeHtml(b.status) + '</span>' : '') + '</span>' +
+    chevronSvg() + '</button>' +
+    '<div class="pult-body" hidden>' +
+      briefList('next', 'Дальше', b.next) + briefList('wait', 'Ждём', b.wait) + briefList('done', 'Готово', b.done) +
+      '<div class="pult-date' + (stale ? ' old' : '') + '">обновлено ' + escapeHtml(fmtDate(row.updated_at)) +
+      (stale ? ' — устарело' : '') + '</div></div>';
+  const head = card.querySelector('.pult-head'), body = card.querySelector('.pult-body');
+  head.addEventListener('click', () => {
+    const open = body.hidden;
+    body.hidden = !open; card.classList.toggle('open', open);
+    head.setAttribute('aria-expanded', String(open));
+  });
+  return card;
+}
+
+// Блоки пересобираются минимум раз в сутки (и раз в час при новых заметках) — старше 36 ч значит, что сборка стоит.
+const STALE_HOURS = 36;
+function isStale(iso) {
+  const t = new Date(iso).getTime();
+  return !isNaN(t) && (Date.now() - t) > STALE_HOURS * 3600 * 1000;
+}
+
+function accessHeaders() {
+  const h = {};
+  if (tg) h['X-Tg-Init-Data'] = tg.initData;
+  let t = ''; try { t = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+  if (t) h['X-Admin-Token'] = t;
+  return h;
+}
+
+function showGate(grid, wrong) {
+  document.getElementById('staleNote').hidden = true;
+  if (tg) {
+    grid.innerHTML = '<div class="gate"><h2>Нет доступа</h2><p>Хаб открывается только у владельца.</p></div>';
+    return;
+  }
+  grid.innerHTML = '<div class="gate"><h2>Вход</h2>' +
+    '<p>Вставь код доступа (<code>SPIHKI_ADMIN_TOKEN</code>) — запомню только в этом браузере. ' +
+    'Из Telegram (кнопка меню @Spihki_bot) код не нужен.</p>' +
+    '<label class="sr-only" for="tokenInput">Код доступа</label>' +
+    '<input id="tokenInput" type="password" autocomplete="off" placeholder="Код доступа">' +
+    '<button id="tokenSave" type="button">Войти</button>' +
+    '<div class="gate-err" id="tokenErr" role="alert"' + (wrong ? '' : ' hidden') + '>Код не подошёл</div></div>';
+  const save = async () => {
+    const v = document.getElementById('tokenInput').value.trim();
+    if (!v) return;
+    try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
+    const ok = await load();
+    if (ok === 'denied') { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} showGate(grid, true); }
+  };
+  document.getElementById('tokenSave').addEventListener('click', save);
+  document.getElementById('tokenInput').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') save(); });
+}
+
+async function load() {
+  const grid = document.getElementById('grid'), note = document.getElementById('staleNote');
+  try {
+    const resp = await fetch('/api/status', { headers: accessHeaders() });
+    if (resp.status === 403) { showGate(grid, false); return 'denied'; }
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const rows = await resp.json();
+    if (!rows.length) {
+      grid.innerHTML = '<div class="empty">Пока нет данных — синхронизация ещё не прошла.</div>';
+      note.hidden = true;
+      return 'ok';
+    }
+    grid.innerHTML = '';
+    rows.forEach(row => grid.appendChild(renderCard(row)));
+    const latest = rows.reduce((a, b) => (a.updated_at > b.updated_at ? a : b));
+    document.getElementById('global-updated').textContent = 'обновлено ' + fmtDate(latest.updated_at);
+    if (isStale(latest.updated_at)) {
+      const days = Math.max(1, Math.round((Date.now() - new Date(latest.updated_at).getTime()) / 86400000));
+      note.textContent = '⚠️ Карточки не обновлялись ' + days + ' дн. Обычно причина — доступ к Obsidian (токен Google): ' +
+        'смотри значок сервисов справа вверху или напиши боту «как дела».';
+      note.hidden = false;
+    } else {
+      note.hidden = true;
+    }
+    return 'ok';
+  } catch (e) {
+    grid.innerHTML = '<div class="error">Не удалось загрузить: ' + escapeHtml(e.message) + '</div>';
+    return 'error';
+  }
+}
+
+load();
+
+// ───────────────────────  Здоровье сервисов  ───────────────────────
+
+function fmtAge(sec) {
+  if (sec == null) return 'нет данных';
+  if (sec < 60) return sec + 'с назад';
+  if (sec < 3600) return Math.round(sec / 60) + ' мин назад';
+  if (sec < 86400) return (sec / 3600).toFixed(1) + ' ч назад';
+  return (sec / 86400).toFixed(1) + ' дн назад';
+}
+
+function stateWord(status) {
+  if (status === 'ok') return 'живо';
+  if (status === 'stale') return 'нет сигнала';
+  return 'нет данных';
+}
+
+function renderHealthChip(item) {
+  const chip = document.createElement('div');
+  chip.className = 'health-chip' + (item.status === 'stale' ? ' stale' : '');
+  chip.title = item.label + (item.beat_at ? ' — последний сигнал ' + item.beat_at : '');
+  chip.innerHTML =
+    '<span class="health-dot ' + item.status + '"></span>' +
+    '<span class="proj">' + escapeHtml(item.project) + (item.short ? ' · ' + escapeHtml(item.short) : '') + '</span>' +
+    '<span class="state' + (item.note && item.status === 'stale' ? ' health-note' : '') + '">' +
+      (item.note ? escapeHtml(item.note) : stateWord(item.status) + ' · ' + fmtAge(item.age_seconds)) + '</span>';
+  return chip;
+}
+
+function setHealthIcon(items) {
+  const btn = document.getElementById('healthBtn'), cnt = document.getElementById('badCount');
+  const bad = items ? items.filter(i => i.status === 'stale').length : -1;
+  btn.classList.toggle('health-ok', bad === 0);
+  btn.classList.toggle('health-bad', bad > 0);
+  cnt.hidden = !(bad > 0); cnt.textContent = bad > 0 ? bad : '';
+  btn.setAttribute('aria-label', bad === 0 ? 'Все сервисы работают' : bad > 0 ? 'Не работают сервисов: ' + bad : 'Проверка сервисов');
+}
+
+async function loadHealth() {
+  const strip = document.getElementById('healthStrip');
+  try {
+    const resp = await fetch('/api/health');
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const items = await resp.json();
+    strip.innerHTML = '';
+    items.forEach(item => strip.appendChild(renderHealthChip(item)));
+    setHealthIcon(items);
+  } catch (e) {
+    setHealthIcon(null);
+    document.getElementById('healthBtn').classList.add('health-bad');
+    strip.innerHTML = '<div class="error" style="padding:0;">Не удалось загрузить — ' + escapeHtml(e.message) + '</div>';
+  }
+}
+loadHealth();
+// раз в минуту — вкладка часто висит открытой, а «живо · 2 мин назад» без обновления врёт;
+// в фоне не дёргаем сервер, при возврате на вкладку — сразу свежие данные
+setInterval(() => { if (!document.hidden) loadHealth(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadHealth(); });
+
+// ───────────────────────  Тема: Авто/Тёмная/Светлая  ───────────────────────
+
+const MODE_KEY = 'app_mode_override';  // тот же ключ, что в head-скрипте до первой отрисовки
+
+function getModePref() { try { return localStorage.getItem(MODE_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+function systemScheme() {
+  return (tg && tg.colorScheme) ? tg.colorScheme : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+}
+function resolveScheme() { const p = getModePref(); return p === 'auto' ? systemScheme() : p; }
+
+function updateSegmentedUI(pref) {
+  document.querySelectorAll('#themeSegmented .segmented-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.value === pref);
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(btn.dataset.value === pref));
+  });
+}
+function applyMode(pref) {
+  try { localStorage.setItem(MODE_KEY, pref); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', resolveScheme());
+  updateSegmentedUI(pref);
+}
+
+// живое слежение за системной темой — только пока выбрано «Авто»
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+  if (getModePref() === 'auto') document.documentElement.setAttribute('data-theme', systemScheme());
+});
+
+document.getElementById('themeSegmented').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('.segmented-btn');
+  if (btn) { applyMode(btn.dataset.value); setTimeout(() => closePopovers(), 250); }   // выбрал тему — панель закрывается сама
+});
+updateSegmentedUI(getModePref());  // синхронизировать UI с тем, что уже применил head-скрипт
+
+// иконки в углу (солнышко, здоровье) открывают/закрывают свои панели; открыта одна за раз
+const popPairs = [
+  [document.getElementById('themeToggleBtn'), document.getElementById('themePopover')],
+  [document.getElementById('healthBtn'), document.getElementById('healthPopover')],
+];
+function closePopovers(except) {
+  popPairs.forEach(([b, p]) => { if (p !== except) { p.hidden = true; b.setAttribute('aria-expanded', 'false'); } });
+}
+popPairs.forEach(([btn, pop]) => {
+  btn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    closePopovers(pop);
+    pop.hidden = !pop.hidden;
+    btn.setAttribute('aria-expanded', String(!pop.hidden));
+  });
+});
+document.addEventListener('click', (ev) => {
+  popPairs.forEach(([b, p]) => { if (!p.hidden && !p.contains(ev.target) && !b.contains(ev.target)) closePopovers(); });
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') closePopovers(); });
+
+// ───────────────────────  общие мелочи  ───────────────────────
+
+function escapeHtml(s) {
+  const d = document.createElement('div');
+  d.textContent = s == null ? '' : String(s);
+  return d.innerHTML;
+}
+
+// Запись («Обновить сейчас») — только с доступом: страница публичная. Каналы такси теперь в /taxi.
+// Из Mini App @Spihki_bot — подпись Telegram (X-Tg-Init-Data), код не нужен. В браузере код
+// спрашиваем один раз и помним; неверный — забываем и спрашиваем снова.
+function getToken(forceAsk) {
+  let t = null;
+  try { t = forceAsk ? null : localStorage.getItem(TOKEN_KEY); } catch (e) {}
+  if (!t) {
+    t = (prompt('Код доступа:') || '').trim();
+    if (t) { try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {} }
+  }
+  return t;
+}
+async function authedFetch(url, opts) {
+  if (tg) {
+    const resp = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), 'X-Tg-Init-Data': tg.initData } });
+    if (resp.status === 403) throw new Error('нет доступа — пульт открывается только у владельца');
+    return resp;
+  }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const token = getToken(attempt > 0);
+    if (!token) throw new Error('нужен код доступа');
+    const resp = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), 'X-Admin-Token': token } });
+    if (resp.status !== 403) return resp;
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  }
+  throw new Error('неверный код доступа');
+}
+
+// ───────────────────────  «Обновить сейчас»  ───────────────────────
+// Ставит флаг боту; бот перечитывает Obsidian ~1–2 мин. Ждём, пока дата карточек сменится.
+const refreshBtn = document.getElementById('refreshBtn');
+refreshBtn.addEventListener('click', async () => {
+  const label = document.getElementById('refreshNote');
+  const before = document.getElementById('global-updated').textContent;
+  refreshBtn.disabled = true;
+  try {
+    const resp = await authedFetch('/api/status/refresh', { method: 'POST' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    refreshBtn.classList.add('spinning');
+    label.textContent = 'Читаю Obsidian… ~2 мин';
+    for (let i = 0; i < 18; i++) {           // до 6 минут, раз в 20 с
+      await new Promise(r => setTimeout(r, 20000));
+      await load();
+      if (document.getElementById('global-updated').textContent !== before) {
+        label.textContent = 'Готово';
+        break;
+      }
+    }
+  } catch (e) {
+    await alertAsync('Не удалось запустить обновление: ' + e.message);
+  } finally {
+    refreshBtn.classList.remove('spinning');
+    refreshBtn.disabled = false;
+    setTimeout(() => { label.textContent = ''; }, 4000);
+  }
+});
+</script>
+</body>
+</html>

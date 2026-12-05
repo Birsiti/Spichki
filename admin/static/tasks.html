@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!-- изменено 2026-10-06 23:00 -->
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ежедневник · Spihki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function(){
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var pref = 'auto'; try { pref = localStorage.getItem('app_mode_override') || 'auto'; } catch(e){}
+  var scheme = pref !== 'auto' ? pref : ((tg && tg.initData && tg.colorScheme) ? tg.colorScheme
+    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', scheme);
+})();
+</script>
+<link rel="stylesheet" href="/static/pult.css?v=20260930g">
+<style>
+/* ежедневник: день, быстрое добавление, строки задач с круглой галочкой, шторка действий */
+body{ font-size:18px; }
+.day-head{ margin:2px 0 14px; }
+.day-title{ font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:25px; margin:0; }
+.day-sub{ color:var(--ink-soft); font-size:16px; margin-top:2px; }
+.day-sub b{ color:var(--ink); font-weight:600; }
+.day-sub .warn{ color:var(--danger); font-weight:600; }
+
+/* ---- добавление ---- */
+.add-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:10px; margin-bottom:6px; }
+.add-card.focus{ border-color:var(--accent); }
+.add-line{ display:flex; gap:8px; align-items:center; }
+.add-line input{
+  flex:1; min-width:0; min-height:48px; border:none; background:transparent; color:var(--ink);
+  font:inherit; font-size:18px; padding:0 6px;
+}
+.add-line input:focus{ outline:none; }
+.add-line input::placeholder{ color:var(--ink-faint); }
+.add-go{
+  flex:none; width:48px; height:48px; border:none; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  background:var(--accent); color:#fff; transition:opacity .15s, transform .15s;
+}
+.add-go svg{ width:22px; height:22px; }
+.add-go:active{ transform:scale(.95); }
+.add-go[disabled]{ opacity:.35; }
+.add-opts{ display:grid; gap:10px; padding:10px 4px 4px; border-top:1px solid var(--line); margin-top:8px; }
+.add-opts[hidden]{ display:none; }
+.opt-label{ font-family:'Chakra Petch',sans-serif; font-size:14px; text-transform:uppercase; letter-spacing:.03em; color:var(--ink-soft); margin:0 0 6px; }
+.chip-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.chip{
+  min-height:40px; padding:0 14px; border-radius:20px; border:1px solid var(--line); background:var(--surface-2);
+  color:var(--ink-soft); font-weight:600; font-size:16px; display:inline-flex; align-items:center; gap:6px;
+}
+.chip.is-on{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+.chip svg{ width:16px; height:16px; }
+.chip-input{ position:relative; overflow:hidden; }
+.chip-input input{ position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
+.time-wrap{ display:flex; gap:8px; align-items:center; }
+.time-wrap input[type=time]{
+  -webkit-appearance:none; appearance:none; min-height:40px; width:120px; min-width:0; border-radius:20px;
+  border:1px solid var(--line); background:var(--surface-2); color:var(--ink); padding:0 14px;
+  font-family:'JetBrains Mono',monospace; font-size:17px; text-align:left;
+}
+.time-wrap input[type=time]::-webkit-date-and-time-value{ text-align:left; margin:0; }
+.time-wrap input.has-val{ border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+.add-hint{ font-size:15px; color:var(--ink-soft); margin:0; }
+
+/* ---- секции и строки ---- */
+.section-title.overdue{ color:var(--danger); }
+.task-list{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+.task{ display:flex; align-items:stretch; border-bottom:1px solid var(--line); transition:opacity .25s ease-out; }
+.task:last-child{ border-bottom:none; }
+.check{
+  flex:none; width:52px; min-height:56px; border:none; background:transparent; display:flex; align-items:center; justify-content:center;
+  color:var(--ink-faint);
+}
+.box{
+  width:24px; height:24px; border-radius:50%; border:2px solid var(--line-strong); display:flex; align-items:center; justify-content:center;
+  transition:background .18s ease-out, border-color .18s ease-out, transform .18s ease-out;
+}
+.box svg{ width:14px; height:14px; color:#fff; opacity:0; transition:opacity .15s; }
+.check:active .box{ transform:scale(.88); }
+.task.is-done .box, .done-list .box{ background:var(--ok); border-color:var(--ok); }
+.task.is-done .box svg, .done-list .box svg{ opacity:1; }
+.task.is-done .t-text{ text-decoration:line-through; color:var(--ink-faint); }
+.task.is-leaving{ opacity:.35; }
+.overdue-list .box{ border-color:var(--danger); }
+.task-main{
+  flex:1; min-width:0; border:none; background:transparent; color:inherit; text-align:left; font:inherit;
+  padding:10px 14px 10px 0; display:flex; flex-direction:column; justify-content:center; gap:4px;
+}
+.task-main:active{ background:var(--surface-2); }
+.t-text{ font-size:18px; line-height:1.35; overflow-wrap:anywhere; }
+.t-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:15px; color:var(--ink-soft); }
+.t-meta:empty{ display:none; }
+.t-time{ font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--accent); }
+.overdue-list .t-time, .t-late{ color:var(--danger); }
+.t-m{ display:inline-flex; align-items:center; gap:4px; }
+.t-m svg{ width:14px; height:14px; }
+.done-list .t-text{ text-decoration:line-through; color:var(--ink-faint); }
+.done-toggle{ width:100%; min-height:44px; border:none; background:none; color:var(--ink-soft); display:flex; align-items:center;
+  justify-content:space-between; padding:0 2px; margin-top:18px; font-family:'Chakra Petch',sans-serif; font-size:15px;
+  text-transform:uppercase; letter-spacing:.02em; }
+.done-toggle svg{ width:18px; height:18px; transition:transform .2s; }
+.done-toggle[aria-expanded="true"] svg{ transform:rotate(90deg); }
+
+.empty-day{ text-align:center; padding:26px 16px; background:var(--surface); border:1px dashed var(--line-strong); border-radius:var(--radius); }
+.empty-day .big{ font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:19px; margin:8px 0 4px; }
+.empty-day p{ margin:0; color:var(--ink-soft); font-size:16px; }
+.empty-day svg{ width:36px; height:36px; color:var(--ok); margin:0 auto; }
+.bot-hint{ margin:22px 2px 0; font-size:15px; color:var(--ink-soft); line-height:1.5; }
+
+/* ---- шторка ---- */
+.scrim{ position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:40; opacity:0; visibility:hidden; transition:opacity .2s; }
+.scrim.open{ opacity:1; visibility:visible; }
+.sheet{
+  position:fixed; left:0; right:0; bottom:0; z-index:41; max-width:640px; margin:0 auto;
+  background:var(--surface); border-radius:18px 18px 0 0; border:1px solid var(--line-strong); border-bottom:none;
+  padding:10px 16px max(20px, calc(12px + var(--safe-bottom)));
+  transform:translateY(110%); opacity:0; visibility:hidden; transition:transform .25s ease-out, opacity .25s;
+  max-height:90vh; overflow-y:auto;
+}
+.sheet.open{ transform:translateY(0); opacity:1; visibility:visible; }
+.sheet-grip{ width:40px; height:4px; border-radius:2px; background:var(--line-strong); margin:0 auto 12px; }
+.sheet textarea{
+  width:100%; min-height:72px; resize:vertical; border-radius:var(--radius-sm); border:1px solid var(--line);
+  background:var(--surface-2); color:var(--ink); font:inherit; font-size:18px; padding:10px 12px; line-height:1.4;
+}
+.sheet textarea:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+.sheet .opt-block{ margin-top:14px; }
+.sheet-repeat{ font-size:15px; color:var(--ink-soft); margin-top:8px; display:flex; align-items:center; gap:6px; }
+.sheet-repeat svg{ width:14px; height:14px; }
+.sheet-actions{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:18px; }
+.sheet-actions .qbtn{ font-size:16px; min-height:48px; }
+.sheet-actions .wide{ grid-column:1 / -1; }
+.qbtn.solid{ background:var(--accent); color:#fff; }
+
+/* ---- «Вернуть» ---- */
+.snack{
+  position:fixed; left:50%; bottom:calc(20px + var(--safe-bottom)); z-index:50; width:min(560px, calc(100% - 32px));
+  transform:translate(-50%, 20px); opacity:0; visibility:hidden; transition:transform .2s ease-out, opacity .2s;
+  background:var(--ink); color:var(--bg); border-radius:12px; padding:6px 6px 6px 16px; display:flex; align-items:center; gap:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.3); font-size:16px; font-weight:600;
+}
+.snack.show{ transform:translate(-50%, 0); opacity:1; visibility:visible; }
+.snack span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.snack button{ flex:none; min-height:44px; padding:0 14px; border:none; border-radius:10px; background:transparent;
+  color:var(--accent); font-family:'Chakra Petch',sans-serif; font-weight:700; font-size:16px; text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-head">
+    <a class="back-link" href="/" aria-label="Назад в хаб">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Хаб
+    </a>
+    <h1>Ежедневник</h1>
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="Настройки темы" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
+      <div class="theme-popover" id="themePopover" hidden>
+        <p class="popover-label">Оформление</p>
+        <div class="segmented" id="themeSegmented" role="radiogroup" aria-label="Тема оформления">
+          <button class="segmented-btn" data-value="auto" type="button">Авто</button>
+          <button class="segmented-btn" data-value="dark" type="button">Тёмная</button>
+          <button class="segmented-btn" data-value="light" type="button">Светлая</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="gate" class="gate hidden"></div>
+
+<main id="app" class="content hidden">
+  <div class="day-head">
+    <p class="day-title" id="dayTitle">Сегодня</p>
+    <div class="day-sub" id="daySub" role="status" aria-live="polite">Загрузка…</div>
+  </div>
+
+  <form class="add-card" id="addCard" autocomplete="off">
+    <div class="add-line">
+      <label class="sr-only" for="addText">Новая задача</label>
+      <input id="addText" type="text" placeholder="Что сделать?" enterkeyhint="done" maxlength="500">
+      <button class="add-go" id="addGo" type="submit" aria-label="Добавить задачу" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <div class="add-opts" id="addOpts" hidden>
+      <div>
+        <p class="opt-label">Когда</p>
+        <div class="chip-row" id="addDay" role="radiogroup" aria-label="День"></div>
+      </div>
+      <div>
+        <p class="opt-label">Время</p>
+        <div class="time-wrap">
+          <label class="sr-only" for="addTime">Время</label>
+          <input id="addTime" type="time">
+          <button class="chip" id="addTimeClear" type="button" hidden>без времени</button>
+        </div>
+      </div>
+      <div>
+        <p class="opt-label">Повтор</p>
+        <div class="seg" id="addRepeat" role="radiogroup" aria-label="Повтор">
+          <button type="button" data-v="" class="is-on">нет</button>
+          <button type="button" data-v="daily">день</button>
+          <button type="button" data-v="weekdays">будни</button>
+          <button type="button" data-v="weekly">неделя</button>
+          <button type="button" data-v="monthly">месяц</button>
+        </div>
+      </div>
+      <p class="add-hint" id="addHint">Со временем — сам напомню в чате.</p>
+    </div>
+  </form>
+
+  <div id="board"></div>
+
+  <button class="done-toggle hidden" id="doneToggle" type="button" aria-expanded="false" aria-controls="doneList">
+    <span>Сделано сегодня <span class="count mono" id="doneCount"></span></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+  </button>
+  <div class="task-list done-list hidden" id="doneList"></div>
+
+  <p class="bot-hint">Можно и голосом в чате: «каждый понедельник в 10 проверить пульт Будни», «перенеси 3 на пятницу».
+    Здесь и в чате — одни и те же задачи.</p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetLabel">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <label class="opt-label" id="sheetLabel" for="sheetText">Задача</label>
+  <textarea id="sheetText" maxlength="500" rows="2"></textarea>
+  <div class="sheet-repeat" id="sheetRepeat" hidden></div>
+  <div class="opt-block">
+    <p class="opt-label">Когда</p>
+    <div class="chip-row" id="sheetDay" role="radiogroup" aria-label="День"></div>
+  </div>
+  <div class="opt-block">
+    <p class="opt-label">Время</p>
+    <div class="time-wrap">
+      <label class="sr-only" for="sheetTime">Время</label>
+      <input id="sheetTime" type="time">
+      <button class="chip" id="sheetTimeClear" type="button" hidden>без времени</button>
+    </div>
+  </div>
+  <div class="sheet-actions">
+    <button class="qbtn solid wide" id="sheetSave" type="button">Сохранить</button>
+    <button class="qbtn ok" id="sheetDone" type="button">Выполнено</button>
+    <button class="qbtn danger" id="sheetDel" type="button">Удалить</button>
+  </div>
+</div>
+
+<div class="snack" id="snack" role="status" aria-live="polite"><span id="snackText"></span><button type="button" id="snackUndo">Вернуть</button></div>
+
+<script src="/static/core.js?v=20261006t"></script>
+<script src="/static/tasks.js?v=20260930a"></script>
+</body>
+</html>
